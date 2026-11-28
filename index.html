@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cardápio Digital do Adri</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#7c3aed">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*,*:hover,*:active{transition:none!important;animation:none!important;transform:none!important}
+body{margin:0;font-family:Arial;background:#f3f4f6;color:#111}
+header{background:#7c3aed;color:#fff;text-align:center;padding:16px}header b{font-size:22px}
+.top{max-width:900px;margin:12px auto;padding:0 12px}
+.card{background:#fff;border-radius:14px;padding:14px;margin:10px 0}
+input,textarea,select{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #ccc;background:#fff;color:#111;font-size:16px}
+textarea{min-height:120px}
+.btn{display:block;width:100%;padding:13px;border-radius:10px;border:none;font-weight:900;font-size:16px;margin:8px 0;cursor:pointer}
+.btn-roxo{background:#7c3aed;color:#fff}.btn-laranja{background:#f97316;color:#fff}.btn-verde{background:#16a34a;color:#fff}.btn-cinza{background:#e5e7eb}.btn-preto{background:#111;color:#fff}
+.item{display:flex;gap:8px;align-items:center;background:#fff8f0;border-radius:10px;padding:10px;margin:8px 0}
+.item b{flex:1}.preco{font-size:18px;font-weight:900;color:#16a34a}
+.cat{font-weight:900;color:#7c3aed;margin-top:14px}
+.peq{font-size:13px;color:#555}
+.foto{width:90px;height:90px;object-fit:cover;border-radius:12px;flex-shrink:0}
+.item{flex-wrap:wrap}
+body.modo-cliente #admin, body.modo-cliente #addBox, body.modo-cliente .antesdepois{display:none}
+body.modo-cliente .item button{display:none}
+body.modo-cliente .item button.pedirBtn{display:block!important;background:#25D366;border:none;padding:12px;border-radius:10px;font-weight:900;width:100%;margin-top:6px}
+body.modo-cliente .top{max-width:430px}
+body.modo-cliente header{position:sticky;top:0;z-index:10}
+.abas{display:flex;gap:8px;overflow-x:auto;padding:6px 2px;position:sticky;top:0;z-index:20;background:#f3f4f6}
+.abas button{flex:0 0 auto;padding:11px 18px;border-radius:999px;border:2px solid #7c3aed;background:#fff;color:#7c3aed;font-weight:900;font-size:15px;cursor:pointer;white-space:nowrap}
+.abas button.ativa{background:#7c3aed;color:#fff}
+body.modo-cliente .abas{top:0;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.antesdepois{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:600px){.antesdepois{grid-template-columns:1fr}}
+</style></head><body>
+<header><b>🍕 Cardápio Digital do Adri</b><br>Sem cadastrar pizza por pizza</header>
+<div class="top">
+<button class="btn btn-preto" onclick="instalarApp()">📱 INSTALAR NO CELULAR</button>
+<button id="btnModo" class="btn btn-roxo" onclick="trocarModo()">👀 VER COMO O CLIENTE VÊ - MODO CELULAR</button>
+<div id="admin">
+<div class="card"><h2 style="margin:0">Sua loja</h2>
+<input id="loja" value="Pizzaria do Adri" placeholder="Nome da loja">
+<input id="zap" value="19998932588" placeholder="WhatsApp da loja só números">
+</div>
+<div class="card"><h2 style="margin:0">1 - Cola seu cardápio antigo aqui</h2>
+<p class="peq">Um item por linha. Ex: Pizza Calabresa 45</p>
+<textarea id="texto">Pizza Calabresa 45
+Pizza Frango com Catupiry 50
+Pizza Portuguesa 48
+Pizza Marguerita 42
+Pizza Quatro Queijos 55
+Pizza Chocolate 38
+Refrigerante Lata 8
+Suco Natural 10</textarea>
+<button class="btn btn-roxo" onclick="gerar()">✨ GERAR CARDÁPIO DIGITAL</button>
+<button class="btn btn-cinza" onclick="zerar()">ZERAR TUDO</button>
+</div>
+<div class="antesdepois">
+<div class="card"><b>ANTES</b><p class="peq">Texto colado bagunçado</p><pre id="antes" style="white-space:pre-wrap"></pre></div>
+<div class="card"><b>DEPOIS</b><p class="peq">Cardápio digital limpinho</p><div id="depois"></div></div>
+</div>
+<div class="card"><h2 style="margin:0">+ Adicionar item</h2>
+<input id="novoNome" placeholder="Nome do item">
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input id="novoPreco" type="number" placeholder="Preço"><select id="novoCat"><option>Pizzas</option><option>Bebidas</option><option>Lanches</option><option>Doces</option></select></div>
+<button class="btn btn-laranja" onclick="addItem()">ADICIONAR ITEM</button></div>
+</div><div id="abasCliente" class="abas">
+<button class="ativa" data-aba="Todas" onclick="mudarAba('Todas',this)">🍕 Todas</button>
+<button data-aba="Pizzas" onclick="mudarAba('Pizzas',this)">🍕 Pizzas</button>
+<button data-aba="Lanches" onclick="mudarAba('Lanches',this)">🍔 Lanches</button>
+<button data-aba="Bebidas" onclick="mudarAba('Bebidas',this)">🥤 Bebidas</button>
+<button data-aba="Doces" onclick="mudarAba('Doces',this)">🍫 Doces</button>
+</div>
+<div class="card"><h2 style="margin:0">📋 Cardápio - Como o cliente vê</h2><div id="lista"></div>
+<button class="btn btn-verde" onclick="pedirTudo()">PEDIR TUDO NO WHATSAPP</button></div>
+<div class="card" style="text-align:center"><b>QUER UM APP COMO ESSE?</b><br>FALA COM ADRIANO - 19 99893-2588<br>FAÇO SEU APP POR R$ 100</div>
+</div>
+<script>
+let itens=[]; let abaAtual='Todas';
+function mudarAba(cat,btn){abaAtual=cat; document.querySelectorAll('#abasCliente button').forEach(b=>b.classList.remove('ativa')); if(btn) btn.classList.add('ativa'); render();}
+const FOTOS={
+'calabresa':'pizza-calabresa.jpg',
+'frango':'pizza-frango.jpg',
+'portuguesa':'pizza-portuguesa.jpg',
+'marguerita':'pizza-marguerita.jpg',
+'queijos':'pizza-queijos.jpg',
+'chocolate':'pizza-chocolate.jpg',
+'refrigerante':'refrigerante.jpg',
+'suco':'suco.jpg',
+'padrao':'pizza-calabresa.jpg'
+};
+function fotoDe(nome){let n=nome.toLowerCase(); for(let k in FOTOS){if(n.includes(k)) return FOTOS[k];} return FOTOS.padrao;}
+function trocarModo(){let b=document.body; b.classList.toggle('modo-cliente'); document.getElementById('btnModo').innerText=b.classList.contains('modo-cliente')?'🔧 VOLTAR P/ MODO DONO':'👀 VER COMO O CLIENTE VÊ - MODO CELULAR'; window.scrollTo(0,0);}
+function catDe(nome){let n=nome.toLowerCase(); if(n.includes('refri')||n.includes('suco')||n.includes('água')||n.includes('agua')||n.includes('cerveja')) return 'Bebidas'; if(n.includes('chocolate')||n.includes('doce')||n.includes('pudim')) return 'Doces'; if(n.includes('lanche')||n.includes('burger')||n.includes('x-')) return 'Lanches'; return 'Pizzas';}
+function parse(texto){let out=[]; texto.split('\n').forEach(l=>{l=l.trim(); if(!l) return; let m=l.match(/(.+?)\s+(\d+[.,]?\d*)\s*$/); if(m) out.push({nome:m[1].trim(),preco:parseFloat(m[2].replace(',','.')),cat:catDe(m[1]),foto:fotoDe(m[1])}); else out.push({nome:l,preco:0,cat:catDe(l),foto:fotoDe(l)});}); return out;}
+function gerar(){document.getElementById('antes').innerText=document.getElementById('texto').value; itens=parse(document.getElementById('texto').value); salvar(); render();}
+function addItem(){let n=document.getElementById('novoNome').value.trim(), p=Number(document.getElementById('novoPreco').value||0); if(!n) return alert('Escreve o nome'); itens.push({nome:n,preco:p,cat:document.getElementById('novoCat').value,foto:fotoDe(n)}); document.getElementById('novoNome').value=''; document.getElementById('novoPreco').value=''; salvar(); render();}
+function excluir(i){itens.splice(i,1); salvar(); render();}
+function editar(i){let nv=prompt('Novo preço para '+itens[i].nome, itens[i].preco); if(nv!==null){itens[i].preco=Number(nv)||0; salvar(); render();}}
+function salvar(){try{localStorage.setItem('cardapio_adri',JSON.stringify(itens))}catch(e){}}
+function render(){
+ let cats=abaAtual==='Todas'?['Pizzas','Lanches','Bebidas','Doces']:[abaAtual]; let html='';
+ cats.forEach(c=>{let list=itens.map((x,idx)=>({...x,idx})).filter(x=>x.cat==c); if(list.length){html+='<div class="cat">'+c+'</div>'; list.forEach(x=>{html+='<div class="item"><img class="foto" src="'+(x.foto||fotoDe(x.nome))+'" alt="" onerror="this.onerror=null;this.src=\'pizza-calabresa.jpg#1513104890138-7c749659a591?auto=format&fit=crop&w=400&q=80\'"><div style="flex:1"><b>'+x.nome+'</b><br><span class="peq">'+x.cat+'</span></div><span class="preco">R$ '+x.preco.toFixed(2).replace('.',',')+'</span><button onclick="editar('+x.idx+')">Editar</button><button onclick="excluir('+x.idx+')">X</button><button class="pedirBtn" style="background:#25D366;border:none;padding:8px;border-radius:8px;font-weight:800" onclick="pedirUm('+x.idx+')">Pedir</button></div>';});}});
+ document.getElementById('lista').innerHTML=html||'Nenhum item ainda. Cola seu cardápio e aperta GERAR.';
+ document.getElementById('depois').innerHTML=itens.length?'<b>'+itens.length+' itens prontos ✅</b><br><span class=\'peq\'>'+itens.slice(0,3).map(x=>x.nome).join(' • ')+'</span>':'';
+}
+function pedirUm(i){let z=document.getElementById('zap').value||'19998932588'; let msg='Olá '+document.getElementById('loja').value+'! Quero pedir: '+itens[i].nome+' - R$ '+itens[i].preco.toFixed(2); window.open('https://wa.me/55'+z+'?text='+encodeURIComponent(msg));}
+function pedirTudo(){let z=document.getElementById('zap').value||'19998932588'; let msg='Olá '+document.getElementById('loja').value+'! Meu pedido:\n'+itens.map(x=>'- '+x.nome+' R$ '+x.preco.toFixed(2)).join('\n'); window.open('https://wa.me/55'+z+'?text='+encodeURIComponent(msg));}
+function zerar(){itens=[]; document.getElementById('texto').value=''; document.getElementById('antes').innerText=''; salvar(); render();}
+let d=null; window.addEventListener('beforeinstallprompt',e=>{e.preventDefault(); d=e;});
+async function instalarApp(){if(d){d.prompt(); await d.userChoice; d=null;}else{alert('No Android: Menu > Instalar app. No iPhone: Compartilhar > Adicionar à Tela de Início.');}}
+try{let s=localStorage.getItem('cardapio_adri'); if(s) itens=JSON.parse(s);}catch(e){}
+if(!itens.length) gerar(); else render();
+</script></body></html>
